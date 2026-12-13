@@ -19,7 +19,7 @@ Every scaffold includes a nightly autonomous agent workflow.
 ## Quick start
 
 ```bash
-pip install repoforge
+pip install git+https://github.com/brianpelow/repoforge
 
 repoforge scaffold new payments-gateway --template python-service --industry fintech
 repoforge audit run ./my-service --industry fintech
