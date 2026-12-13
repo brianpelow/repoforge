@@ -20,7 +20,7 @@ def generate_readme(config: ScaffoldConfig) -> str:
         from openai import OpenAI
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
         message = client.chat.completions.create(
-            model="meta-llama/llama-3.1-8b-instruct:free",
+            model="openrouter/free",
             max_tokens=1024,
             messages=[{
                 "role": "user",
