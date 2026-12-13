@@ -25,20 +25,7 @@ def update_template_stats() -> None:
     print(f"[agent] Updated template stats -> {out}")
 
 
-def refresh_changelog() -> None:
-    changelog = REPO_ROOT / "CHANGELOG.md"
-    if not changelog.exists():
-        return
-    today = date.today().isoformat()
-    content = changelog.read_text()
-    if today not in content:
-        content = content.replace("## [Unreleased]", f"## [Unreleased]\n\n_Last checked: {today}_", 1)
-        changelog.write_text(content)
-    print(f"[agent] Refreshed CHANGELOG timestamp")
-
-
 if __name__ == "__main__":
     print(f"[agent] Starting nightly agent - {date.today().isoformat()}")
     update_template_stats()
-    refresh_changelog()
     print("[agent] Done.")
