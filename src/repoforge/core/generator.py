@@ -156,7 +156,9 @@ class RepoGenerator:
                 f"  - package-ecosystem: {eco}\n    directory: /\n    schedule:\n"
                 "      interval: monthly\n"
                 for eco in ("github-actions", "uv")
-            ),
+            )
+            # The build backend has a minimum version, not a pin.
+            + "    ignore:\n      - dependency-name: hatchling\n",
         )
 
     def write_readme(self, content: str | None = None) -> None:
