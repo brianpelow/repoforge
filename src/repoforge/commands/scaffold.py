@@ -28,7 +28,8 @@ def scaffold_new(
     ai_readme: bool = typer.Option(
         True, "--ai-readme/--no-ai-readme", help="Generate README with AI"
     ),
-    push: bool = typer.Option(False, "--push/--no-push", help="Create and push to GitHub"),
+    push: bool = typer.Option(False, "--push/--no-push", help="Create a private GitHub repo"),
+    owner: str = typer.Option("your-org", "--owner", help="GitHub user or organization"),
 ) -> None:
     """Scaffold a new production-ready repository."""
     if description is None:
@@ -45,7 +46,10 @@ def scaffold_new(
         output_dir=output_dir,
         ai_readme=ai_readme,
         push=push,
+        owner=owner,
     )
+    if push and owner == "your-org":
+        raise typer.BadParameter("--push needs --owner")
 
     console.print(Panel.fit(
         f"[bold]Scaffolding[/bold] [cyan]{name}[/cyan]\n"
@@ -54,7 +58,11 @@ def scaffold_new(
         border_style="blue",
     ))
 
-    generator = RepoGenerator(config)
+    try:
+        generator = RepoGenerator(config)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1) from exc
 
     with Progress(
         SpinnerColumn(),
@@ -77,10 +85,14 @@ def scaffold_new(
         else:
             generator.write_readme()
 
+        locked = generator.lock()
+
         if push:
             progress.update(task, description="Creating GitHub repo and pushing...")
             generator.push_to_github()
 
+    if not locked:
+        console.print("[yellow]No uv.lock written. Run `uv lock` before the first push.[/yellow]")
     repo_path = output_dir / name
     console.print(
         f"\n[bold green]OK[/bold green] Created [cyan]{name}[/cyan] at [dim]{repo_path}[/dim]"

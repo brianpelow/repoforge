@@ -12,7 +12,7 @@ def generate_readme(config: ScaffoldConfig) -> str:
 
     Falls back to a structured template if the API key is not set.
     """
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         return _readme_template(config)
 
@@ -27,9 +27,8 @@ def generate_readme(config: ScaffoldConfig) -> str:
                 "content": (
                     f"Write a professional GitHub README.md for a project called '{config.name}'. "
                     f"Description: {config.description}. "
-                    f"Industry context: {config.industry} "
-                    "(regulated financial services / fintech). "
-                    f"Template type: {config.template}. "
+                    f"Industry context: {config.industry}. "
+                                        f"Template type: {config.template}. "
                     "Include: badges section, overview, architecture diagram placeholder, "
                     "quick start, configuration, contributing, and license sections. "
                     "Use clear markdown. Be concise and technical. No fluff."
@@ -49,7 +48,7 @@ def _readme_template(config: ScaffoldConfig) -> str:
 
 > {config.description}
 
-![CI](https://github.com/brianpelow/{config.name}/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/{config.owner}/{config.name}/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.12+-green.svg)
 
@@ -62,17 +61,11 @@ Built for **{config.industry}** engineering teams in regulated environments.
 ## Quick start
 
 ```bash
-git clone https://github.com/brianpelow/{config.name}
+git clone https://github.com/{config.owner}/{config.name}
 cd {config.name}
-uv sync
-uv run {config.name} --help
+uv sync --all-extras
+uv run pytest
 ```
-
-## Configuration
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `ANTHROPIC_API_KEY` | Enables AI-generated READMEs | No |
 
 ## Contributing
 

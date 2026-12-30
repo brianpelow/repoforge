@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
@@ -15,9 +15,12 @@ REPO_ROOT = Path(__file__).parent.parent
 def update_template_stats() -> None:
     from repoforge.core.templates import TEMPLATES
     stats = {
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "date": date.today().isoformat(),
-        "templates": {k: {"language": v["language"], "industry_count": len(v["industries"])} for k, v in TEMPLATES.items()},
+        "templates": {
+            k: {"language": v["language"], "industry_count": len(v["industries"])}
+            for k, v in TEMPLATES.items()
+        },
     }
     out = REPO_ROOT / "docs" / "template-stats.json"
     out.parent.mkdir(exist_ok=True)

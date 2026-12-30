@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-30
+
+### Fixed
+- **Generated projects failed their own CI.** All four templates now pass a locked install, lint, type check and tests as generated.
+- Private repositories were created but the first push was skipped.
+
+### Changed
+- Four templates that were listed but never implemented were removed.
+
+### Added
+- `python-library` template and `--owner` option.
+- Security policy.
+
+### Security
+- GitHub Actions are pinned to commit hashes, and workflows run with read-only tokens unless a job needs more.
+- The dependency lock file is committed, checked in CI and refreshed.
+
 ## [Unreleased]
 
 _Last updated: 
