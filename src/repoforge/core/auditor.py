@@ -15,9 +15,10 @@ class CheckResult(TypedDict):
     detail: str
 
 SECRET_PATTERNS = [
-    r"(?i)(api[_-]?key|secret|password|token)\s*=\s*['""][^'""]{8,}['""]",
-    r"(?i)ghp_[A-Za-z0-9]{36}",
-    r"(?i)sk-[A-Za-z0-9]{48}",
+    r"""(?i)(api[_-]?key|secret|password|token)\w*["']?\s*[=:]\s*["'][^"'\s${}]{8,}["']""",
+    r"\b(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})",
+    r"\bsk-[A-Za-z0-9_-]{32,}",
+    r"\bAKIA[0-9A-Z]{16}\b",
 ]
 
 
@@ -74,7 +75,7 @@ class RepoAuditor:
 
     def _check_ci(self, name: str) -> CheckResult:
         workflows_path = self.path / ".github" / "workflows"
-        workflows = list(workflows_path.glob("*.yml")) if workflows_path.exists() else []
+        workflows = list(workflows_path.glob("*.y*ml")) if workflows_path.exists() else []
         passed = len(workflows) > 0
         detail = f"{len(workflows)} workflow(s)" if passed else "No workflows found"
         return {"name": name, "passed": passed, "detail": detail}
@@ -86,8 +87,12 @@ class RepoAuditor:
 
     def _check_secrets(self, name: str) -> CheckResult:
         violations: list[str] = []
-        for f in self.path.rglob("*"):
-            if f.is_file() and f.suffix in {".py", ".ts", ".js", ".env", ".yml", ".yaml", ".toml"}:
+        skip = {".git", ".venv", "node_modules", "__pycache__"}
+        for f in sorted(self.path.rglob("*")):
+            if skip.intersection(f.relative_to(self.path).parts):
+                continue
+            scanned = {".py", ".ts", ".js", ".env", ".yml", ".yaml", ".toml"}
+            if f.is_file() and (f.name.startswith(".env") or f.suffix in scanned):
                 try:
                     text = f.read_text(errors="ignore")
                     for pattern in SECRET_PATTERNS:

@@ -1,4 +1,4 @@
-"""Built-in scaffold template registry."""
+"""Template registry. `includes` lists files the generator really writes."""
 
 from __future__ import annotations
 
@@ -6,106 +6,51 @@ from typing import TypedDict
 
 
 class Template(TypedDict):
-    """Metadata for one scaffold template."""
+    """Metadata for a scaffold template."""
 
     language: str
     description: str
     industries: list[str]
+    dependencies: list[str]
     includes: list[str]
 
+
+COMMON = [
+    "pyproject.toml with ruff, mypy and pytest settings",
+    "Package under src/ and a passing test",
+    "CI workflow: read-only token, actions pinned to commits",
+    "Dependabot for actions and Python packages",
+    "LICENSE (full Apache-2.0 text), NOTICE, SECURITY, CONTRIBUTING, CHANGELOG, CODEOWNERS",
+    "docs/adr with a first record",
+]
 
 TEMPLATES: dict[str, Template] = {
     "python-service": {
         "language": "Python",
-        "description": "FastAPI microservice with uv, ruff, mypy, pytest, and Docker",
+        "description": "FastAPI service with a health endpoint",
         "industries": ["fintech", "manufacturing", "regulated"],
-        "includes": [
-            "FastAPI app skeleton",
-            "uv pyproject.toml",
-            "Dockerfile + docker-compose.yml",
-            "GitHub Actions CI",
-            "Nightly agent workflow",
-            "pytest test suite scaffold",
-            "CHANGELOG, CONTRIBUTING, LICENSE, CODEOWNERS",
-            "ADR docs template",
-        ],
-    },
-    "typescript-app": {
-        "language": "TypeScript",
-        "description": "Next.js 14 app with TypeScript, Tailwind, Vitest, and Docker",
-        "industries": ["fintech", "manufacturing", "saas"],
-        "includes": [
-            "Next.js 14 app router skeleton",
-            "TypeScript strict config",
-            "Tailwind CSS",
-            "Vitest + Testing Library",
-            "GitHub Actions CI",
-            "Nightly agent workflow",
-        ],
+        "dependencies": ["fastapi>=0.115", "uvicorn>=0.34"],
+        "includes": ["FastAPI app with /health", *COMMON],
     },
     "mcp-server": {
         "language": "Python",
-        "description": "Model Context Protocol server with FastMCP, typed tools, and tests",
+        "description": "Model Context Protocol server built on FastMCP",
         "industries": ["fintech", "manufacturing", "regulated", "platform"],
-        "includes": [
-            "FastMCP server skeleton",
-            "Typed tool definitions",
-            "Resource and prompt templates",
-            "pytest test suite",
-            "GitHub Actions CI",
-            "Nightly agent workflow",
-        ],
+        "dependencies": ["fastmcp>=4.0,<5"],
+        "includes": ["FastMCP server with one typed tool", *COMMON],
     },
     "cli-tool": {
         "language": "Python",
-        "description": "Typer CLI tool with rich output, tests, and PyPI-ready packaging",
+        "description": "Typer command-line tool",
         "industries": ["fintech", "manufacturing", "platform", "devtools"],
-        "includes": [
-            "Typer + Rich CLI skeleton",
-            "uv pyproject.toml with scripts entry point",
-            "pytest test suite",
-            "GitHub Actions CI + release workflow",
-            "Nightly agent workflow",
-        ],
+        "dependencies": ["typer>=0.15", "rich>=13.9"],
+        "includes": ["Typer app and console script", *COMMON],
     },
-    "data-pipeline": {
+    "python-library": {
         "language": "Python",
-        "description": "Async data pipeline with Pydantic models, DuckDB, and observability",
-        "industries": ["fintech", "manufacturing", "data"],
-        "includes": [
-            "Async pipeline skeleton",
-            "Pydantic v2 data models",
-            "DuckDB for local analytics",
-            "Structured logging with structlog",
-            "Prometheus metrics endpoint",
-            "pytest + hypothesis tests",
-            "GitHub Actions CI",
-            "Nightly agent workflow",
-        ],
-    },
-    "backstage-plugin": {
-        "language": "TypeScript",
-        "description": "Backstage frontend + backend plugin with React and REST API",
-        "industries": ["platform", "devtools", "regulated"],
-        "includes": [
-            "Backstage plugin scaffolding",
-            "React frontend component",
-            "Backend router with REST endpoints",
-            "Jest tests",
-            "GitHub Actions CI",
-            "Nightly agent workflow",
-        ],
-    },
-    "github-action": {
-        "language": "TypeScript",
-        "description": "Composite GitHub Action with inputs, outputs, and marketplace metadata",
-        "industries": ["platform", "devtools", "fintech", "manufacturing"],
-        "includes": [
-            "action.yml definition",
-            "TypeScript action runner",
-            "Jest tests",
-            "Release workflow for marketplace publishing",
-            "Nightly agent workflow",
-        ],
+        "description": "Typed library with no runtime dependencies",
+        "industries": ["fintech", "manufacturing", "data", "platform"],
+        "dependencies": [],
+        "includes": ["Typed package (py.typed)", *COMMON],
     },
 }

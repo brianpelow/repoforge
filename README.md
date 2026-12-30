@@ -8,20 +8,20 @@
 
 ## Overview
 
-`repoforge` is a command-line tool that scaffolds production-ready repositories
-in seconds. Purpose-built for engineering teams in regulated financial services,
+`repoforge` is a command-line tool that scaffolds Python repositories with the
+governance files and CI already in place. Purpose-built for engineering teams in regulated financial services,
 fintech, and manufacturing where every new service needs consistent CI/CD,
 compliance artifacts, security hygiene, and documentation from day one.
 
-Ships with 7 built-in templates and generates READMEs using the Anthropic API.
-Every scaffold includes a nightly autonomous agent workflow.
+Every scaffold installs, lints and passes its test as generated. The test suite
+proves that for each template.
 
 ## Quick start
 
 ```bash
 pip install git+https://github.com/brianpelow/repoforge
 
-repoforge scaffold new payments-gateway --template python-service --industry fintech
+repoforge scaffold new payments-gateway --template python-service --owner your-org
 repoforge audit run ./my-service --industry fintech
 repoforge templates list
 ```
@@ -39,13 +39,18 @@ repoforge templates list
 
 | Template | Language | Description |
 |----------|----------|-------------|
-| `python-service` | Python | FastAPI microservice with uv, ruff, mypy, pytest |
-| `typescript-app` | TypeScript | Next.js 14 app with Tailwind and Vitest |
-| `mcp-server` | Python | Model Context Protocol server with FastMCP |
-| `cli-tool` | Python | Typer CLI with rich output and PyPI packaging |
-| `data-pipeline` | Python | Async pipeline with Pydantic, DuckDB, Prometheus |
-| `backstage-plugin` | TypeScript | Backstage frontend + backend plugin |
-| `github-action` | TypeScript | Composite GitHub Action |
+| `python-service` | Python | FastAPI service with a health endpoint |
+| `mcp-server` | Python | Model Context Protocol server built on FastMCP |
+| `cli-tool` | Python | Typer command-line tool |
+| `python-library` | Python | Typed library with no runtime dependencies |
+
+Earlier versions also listed `typescript-app`, `data-pipeline`, `backstage-plugin` and `github-action`. They were removed because the generator never wrote those files; see [ADR 0002](docs/adr/0002-templates-list-only-what-is-generated.md).
+
+## Configuration
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `OPENROUTER_API_KEY` | Lets a model write the README. Without it you get a template | No |
 
 ## Industry context
 

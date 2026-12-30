@@ -8,7 +8,7 @@ def test_templates_not_empty() -> None:
 
 
 def test_all_templates_have_required_keys() -> None:
-    required = {"language", "description", "industries", "includes"}
+    required = {"language", "description", "industries", "includes", "dependencies"}
     for name, meta in TEMPLATES.items():
         assert required.issubset(meta.keys()), f"Template '{name}' missing keys"
 
